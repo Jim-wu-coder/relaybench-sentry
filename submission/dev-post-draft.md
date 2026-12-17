@@ -1,6 +1,7 @@
 ---
 title: "My 4-Seat Coding Agent Burned 2,048 Reasoning Tokens and Returned Empty HTTP 200s. Sentry Caught That — and Our Fix's Side Effect."
-published: false
+published: true
+cover_image: https://raw.githubusercontent.com/Jim-wu-coder/relaybench-sentry/main/docs/screenshots/01-sentry-ai-agents-overview.png
 description: "How Sentry Agent Tracing across 39 multi-seat runs (12 multi-file tasks, 8 Dev + 4 Blind Holdout) uncovered silent CoT length black holes, raised hidden pass rate from 8.3% to 75.0%, and exposed cross-seat cache amnesia."
 tags: devchallenge, sentrychallenge, ai, opensource
 ---
@@ -22,13 +23,15 @@ To make the evaluation honest, we built **12 multi-file Python engineering tasks
 
 ## Demo
 
-- **Interactive Web Trace Replay Explorer (GitHub Pages ready)**: [RelayBench Trace Replay Explorer](https://jim-wu-coder.github.io/relaybench-sentry/) — scrub step-by-step through any of the 36 `v1`/`v2`/`v3` multi-seat conversations, inspect the cumulative token-burn & reasoning CoT curve, click into any `gen_ai.chat` / `gen_ai.execute_tool` span, and inspect the complete `trials.csv` ledger.
-- **3-Minute Demo Video**: `[INSERT_VIDEO_LINK_BEFORE_PUBLISH]` *(Walkthrough of RelayBench multi-seat architecture, Sentry `AI Spans` / `Conversations` views capturing the `2048`-token silent truncation bug, and live `v1 -> v2 -> v3` trace replay.)*
+- **Interactive Web Trace Replay Explorer (GitHub Pages)**: [RelayBench Trace Replay Explorer](https://jim-wu-coder.github.io/relaybench-sentry/) — scrub step-by-step through any of the 36 `v1`/`v2`/`v3` multi-seat conversations, inspect the cumulative token-burn & reasoning CoT curve, click into any `gen_ai.chat` / `gen_ai.execute_tool` span, and inspect the complete `trials.csv` ledger.
+- **3-Minute 1080p Demo Video**: [Watch the 3-Minute 1080p Demo on YouTube](https://youtu.be/-AKQNE5JkJ0) *(Walkthrough of RelayBench multi-seat architecture, live Sentry UI captures catching the `2048`-token silent truncation bug, and interactive `v1 -> v2 -> v3` trace replay.)*
+
+{% embed https://www.youtube.com/watch?v=-AKQNE5JkJ0 %}
 
 ## Code
 
 - **Public MIT-licensed Repository**: [https://github.com/Jim-wu-coder/relaybench-sentry](https://github.com/Jim-wu-coder/relaybench-sentry)
-- Core Sentry instrumentation lives in [`src/relaybench/tracing.py`](src/relaybench/tracing.py), seat loop & silent-truncation recovery in [`src/relaybench/seats.py`](src/relaybench/seats.py), and sandboxed workspace tools in [`src/relaybench/tools.py`](src/relaybench/tools.py).
+- Core Sentry instrumentation lives in [`src/relaybench/tracing.py`](https://github.com/Jim-wu-coder/relaybench-sentry/blob/main/src/relaybench/tracing.py), seat loop & silent-truncation recovery in [`src/relaybench/seats.py`](https://github.com/Jim-wu-coder/relaybench-sentry/blob/main/src/relaybench/seats.py), and sandboxed workspace tools in [`src/relaybench/tools.py`](https://github.com/Jim-wu-coder/relaybench-sentry/blob/main/src/relaybench/tools.py).
 
 ## How I Traced My Agent with Sentry
 

@@ -1,6 +1,7 @@
 # RelayBench — 4-Seat Clean-Room Coding Factory with Sentry Agent Tracing
 
 - **Live Interactive Trace Replay Explorer (GitHub Pages)**: [https://jim-wu-coder.github.io/relaybench-sentry/](https://jim-wu-coder.github.io/relaybench-sentry/)
+- **3-Minute 1080p Demo Video (YouTube)**: [https://youtu.be/-AKQNE5JkJ0](https://youtu.be/-AKQNE5JkJ0)
 
 RelayBench is an open-source, open-weight **4-seat coding factory** (**Planner → Builder → Verifier → Auditor**) instrumented end-to-end with **Sentry Agent Tracing (`sentry-sdk==3.1.0`)**.
 
