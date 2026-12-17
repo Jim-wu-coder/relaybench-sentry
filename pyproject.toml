@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relaybench"
+version = "0.1.0"
+description = "Open-source 4-seat clean-room coding factory instrumented with Sentry Agent Tracing"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "sentry-sdk==3.1.0",
+  "httpx>=0.28.0",
+  "pytest>=8.0",
+]
+
+[project.scripts]
+relaybench = "relaybench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

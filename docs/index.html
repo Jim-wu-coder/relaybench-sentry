@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RelayBench × Sentry Agent Tracing — Trace Replay Explorer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">RB</div>
+      <div>
+        <h1>RelayBench × Sentry Agent Tracing</h1>
+        <p class="subtitle">4-Seat Open-Weight Coding Factory • Closed-Loop Debugging (<code>v1 → v2 → v3</code>)</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="explorer" role="tab" aria-selected="true">Overview &amp; Trace Replay</button>
+      <button class="tab-btn" data-tab="ledger" role="tab" aria-selected="false">Honest Trial Ledger (<code>trials.csv</code>)</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="tab-explorer" class="tab-panel active">
+      <div class="toolbar">
+        <div class="filter-group" aria-label="Split Filter">
+          <span class="label">Split:</span>
+          <button class="pill active" data-split="overall">All 12 Tasks</button>
+          <button class="pill" data-split="dev">Dev-8</button>
+          <button class="pill" data-split="holdout">Blind Holdout-4</button>
+        </div>
+        <div class="meta-badges" id="dataset-meta">Loading telemetry...</div>
+      </div>
+
+      <section class="scoreboard-grid" id="scoreboard-grid" aria-label="Generation Scoreboard"></section>
+
+      <section class="workspace-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Interactive Multi-Seat Trace Replay &amp; Span Waterfall</h2>
+            <p class="muted">Inspect real <code>gen_ai.invoke_agent</code>, sibling <code>gen_ai.chat</code> / <code>gen_ai.execute_tool</code> / <code>gen_ai.handoff</code>, and Sentry <code>gen_ai.conversation.id</code> records.</p>
+          </div>
+          <div class="selectors">
+            <label>
+              Task
+              <select id="task-select"></select>
+            </label>
+            <div class="gen-switcher" role="group" aria-label="Generation Selector">
+              <button class="gen-btn active" data-gen="v1">v1</button>
+              <button class="gen-btn" data-gen="v2">v2</button>
+              <button class="gen-btn" data-gen="v3">v3</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-banner" id="task-banner"></div>
+
+        <div class="replay-layout">
+          <div class="left-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>4-Seat Relay Pipeline</h3>
+                <span class="badge" id="relay-status-badge">—</span>
+              </div>
+              <div class="relay-graph" id="relay-graph"></div>
+              <div class="playback-controls">
+                <button id="btn-play" class="btn primary">Play</button>
+                <button id="btn-pause" class="btn">Pause</button>
+                <button id="btn-prev" class="btn">Step &minus;</button>
+                <button id="btn-next" class="btn">Step +</button>
+                <button id="btn-reset" class="btn">Reset</button>
+                <input type="range" id="scrubber" min="0" max="0" value="0" aria-label="Span Scrubber" />
+                <span id="scrubber-label" class="mono small">0 / 0</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Cumulative Token Burn &amp; Reasoning Ratio</h3>
+                <span class="small muted">Input • Cached • Visible Output • Reasoning CoT</span>
+              </div>
+              <div id="token-chart" class="chart-box"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Sentry AI Spans Waterfall</h3>
+                <span class="small muted" id="conv-id-display">conversation_id: —</span>
+              </div>
+              <div class="waterfall" id="waterfall"></div>
+            </div>
+          </div>
+
+          <aside class="right-col">
+            <div class="card sticky-inspector">
+              <div class="card-head">
+                <h3>Span &amp; Sentry Trace Inspector</h3>
+                <button id="btn-copy-trace" class="btn small">Copy IDs</button>
+              </div>
+              <div id="span-inspector" class="inspector-body">
+                <p class="muted">Click any span in the waterfall or step through playback to inspect Sentry GenAI attributes.</p>
+              </div>
+              <div class="seat-summary-box" id="seat-summary-box"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </section>
+
+    <section id="tab-ledger" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Honest Trial Ledger (<code>reports/trials.csv</code>)</h2>
+            <p class="muted">Unedited append-only record of every benchmark execution across all generations and splits.</p>
+          </div>
+          <div class="filter-group">
+            <select id="ledger-gen-filter" aria-label="Filter by generation">
+              <option value="all">All Generations</option>
+              <option value="v1">v1</option>
+              <option value="v2">v2</option>
+              <option value="v3-pilot">v3-pilot</option>
+              <option value="v3">v3</option>
+            </select>
+            <select id="ledger-split-filter" aria-label="Filter by split">
+              <option value="all">All Splits</option>
+              <option value="dev">Dev-8</option>
+              <option value="holdout">Blind Holdout-4</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger-table" id="ledger-table">
+            <thead>
+              <tr>
+                <th>Gen</th>
+                <th>Task</th>
+                <th>Split</th>
+                <th>Visible</th>
+                <th>Hidden</th>
+                <th>Rounds</th>
+                <th>Chats</th>
+                <th>Tools</th>
+                <th>Broken Tools</th>
+                <th>Dup Guard</th>
+                <th>Input Tok</th>
+                <th>Cached</th>
+                <th>Output Tok</th>
+                <th>Latency</th>
+                <th>Cost (USD)</th>
+                <th>Conversation ID</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
