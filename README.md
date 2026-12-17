@@ -69,6 +69,21 @@ relaybench export-web
 - **Objective grading**: After every run completes, out-of-band `pytest` grades both `tests/test_smoke.py` and `_hidden_tests/test_adversarial.py` independently.
 - **8 Dev tasks + 4 Blind Holdout tasks**: `v2` harness and handoff fixes are derived solely from `v1` `Dev-8` Sentry traces; `Holdout-4` remains untouched for blind generalization testing.
 
+## Sentry UI Telemetry Captures
+
+All 5 captures below are unretouched screenshots from Sentry Cloud (`project: dark-factory-agent`, cropped cleanly to remove browser chrome):
+
+1. **Explore → Agents Overview (`Estimated Cost`, `Agent Runs`, `Tool Calls`)**:
+   ![Sentry Explore Agents Overview](docs/screenshots/01-sentry-ai-agents-overview.png)
+2. **Dashboards → AI Agents Overview (Models, Token Volume & Traces)**:
+   ![Sentry AI Agents Models and Token Volume](docs/screenshots/02-sentry-ai-agents-models.png)
+3. **Explore → Agents → Conversations (Tools & Error Counts Ledger)**:
+   ![Sentry Agents Conversations and Tools Ledger](docs/screenshots/03-sentry-ai-agents-tools.png)
+4. **Silent 2,048-Token Reasoning Truncation (`rb_v1_dev_01_token_bucket_d73973f3`)**:
+   ![Sentry AI Spans 2048-Token Silent Reasoning Truncation](docs/screenshots/04-sentry-ai-spans-silent-truncation.png)
+5. **Multi-Seat Conversation Timeline (`rb_v2_dev_01_token_bucket_96670105`)**:
+   ![Sentry Multi-Seat Conversation Timeline](docs/screenshots/05-sentry-conversations-multiseat.png)
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).

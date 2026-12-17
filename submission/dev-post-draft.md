@@ -98,20 +98,23 @@ While optimizing `v2`, I added an in-sandbox read deduplication guard (`read_cac
 
 ## Traces and Screenshots
 
-> *All 5 screenshots below map directly to live ingested spans in Sentry (`org: na-fbp`, `project: dark-factory-agent`):*
+> *All 5 screenshots below are unretouched Sentry Cloud captures from live RelayBench runs (`org: na-fbp`, `project: dark-factory-agent`):*
 
-1. **AI Agents Overview (`release:relaybench@v1` vs `v2` vs `v3`)**:
-   - `[SCREENSHOT_1: Sentry -> Dashboards -> AI Agents -> Overview comparing relaybench@v1, relaybench@v2, and relaybench@v3]`
-2. **AI Agents → Models Comparison (`gemma-4-26b-a4b-it` vs `deepseek-v4.1-flash-1017` vs `qwen3.5-397b`)**:
-   - `[SCREENSHOT_2: Sentry -> Dashboards -> AI Agents -> Models showing latency, token volume, and cost split in relaybench@v3]`
-3. **AI Agents → Tools Breakdown (`apply_patch`, `run_tests`, `read_file`, `run_hidden_tests`)**:
-   - `[SCREENSHOT_3: Sentry -> Dashboards -> AI Agents -> Tools filtering project dark-factory-agent]`
-4. **AI Spans Waterfall — The `2048`-Token Silent Length Black Hole vs Recovered Round**:
-   - `v1` failure trace: `03b4be7cfb1e460190d5f2a28cdc0d4e` (`rb_v1_dev_01_token_bucket_d73973f3`, `output_tokens=2048`, `reasoning_tokens=2048`, `finish_reason="length"`) vs `v2` recovered trace `b947fe4f9dee4b79b79c2a69940e6057` (`rb_v2_dev_01_token_bucket_96670105`).
-   - `[SCREENSHOT_4: Sentry -> Trace Explorer -> AI Spans view for trace 03b4be7cfb1e460190d5f2a28cdc0d4e and b947fe4f9dee4b79b79c2a69940e6057]`
-5. **Sentry Conversations View — Multi-Seat Handoff & Bounce-Back Repair**:
-   - Search `gen_ai.conversation.id:rb_v2_dev_01_token_bucket_96670105` (6 turns stitched across Planner → Builder R1 → Verifier R1 REJECT → Builder R2 → Verifier R2 PASS → Auditor APPROVE).
-   - `[SCREENSHOT_5: Sentry -> Explore -> Conversations for rb_v2_dev_01_token_bucket_96670105]`
+1. **Sentry `Explore → Agents` Overview (`Estimated Cost`, `Agent Runs`, `Tool Calls`)**:
+   - Compares cost across `qwen3.5-397b` (`$0.469`), `deepseek-v4.1-flash-1017` (`$0.301`), and `gemma-4-26b-a4b-it` (`$0.0322`), alongside `220` agent runs (`builder 70`, `verifier 69`, `planner 41`) and `1,549` tool calls.
+   ![Sentry Explore Agents Overview](https://raw.githubusercontent.com/Jim-wu-coder/relaybench-sentry/main/docs/screenshots/01-sentry-ai-agents-overview.png)
+2. **Sentry `Dashboards → AI Agents Overview` — Model Call Split & Token Volume**:
+   - Shows `LLM Calls by Model` (`deepseek-v4.1-flash-1017: 774`, `gemma-4-26b-a4b-it: 247`, `qwen3.5-397b: 123`), token distribution (`3,891,017` / `560,929` / `388,591`), top tool calls (`read_file: 823`, `inspect_diff: 166`, `list_files: 148`), and recent traces.
+   ![Sentry AI Agents Models and Token Volume](https://raw.githubusercontent.com/Jim-wu-coder/relaybench-sentry/main/docs/screenshots/02-sentry-ai-agents-models.png)
+3. **Sentry `Explore → Agents → Conversations` — Per-Run Tools & Errors Ledger**:
+   - Tracks invoked `Tools` pills (`apply_patch`, `inspect_diff`, `list_files`, `read_file`, `run_tests`), error flame counters, message counts, timespans, and cost across Blind Holdout conversations (`rb_v3_holdout_04_schema_migrator_406470e2`–`rb_v3_holdout_01_cron_matcher_756a70d2`).
+   ![Sentry Agents Conversations and Tools Ledger](https://raw.githubusercontent.com/Jim-wu-coder/relaybench-sentry/main/docs/screenshots/03-sentry-ai-agents-tools.png)
+4. **Silent `2,048`-Token Reasoning Truncation (`rb_v1_dev_01_token_bucket_d73973f3`)**:
+   - Inspecting the `13.31s` `builder` span in `v1` trace `03b4be7cfb1e460190d5f2a28cdc0d4e` (`Errors 0`) reveals `usage.input_tokens: 3708`, **`usage.output_tokens: 2048`**, and **`usage.reasoning.output_tokens: 2048`** — 100% consumed by reasoning tokens with zero edits (`apply_patch` never called). Contrast with `v2` trace `b947fe4f9dee4b79b79c2a69940e6057`, which recovered from length truncation and fixed all hidden checks.
+   ![Sentry AI Spans 2048-Token Silent Reasoning Truncation](https://raw.githubusercontent.com/Jim-wu-coder/relaybench-sentry/main/docs/screenshots/04-sentry-ai-spans-silent-truncation.png)
+5. **Sentry `Explore → Agents → Conversations` Timeline — Multi-Seat Handoff & Bounce-Back Repair**:
+   - Full timeline for `rb_v2_dev_01_token_bucket_96670105` (`39` LLM calls, `246K` tokens, `$0.0252`, `5+` traces, `4` tool error spans highlighted cleanly in red) stitching all 6 turns across `Planner → Builder R1 → Verifier R1 → Builder R2 → Verifier R2 → Auditor`.
+   ![Sentry Multi-Seat Conversation Timeline](https://raw.githubusercontent.com/Jim-wu-coder/relaybench-sentry/main/docs/screenshots/05-sentry-conversations-multiseat.png)
 
 ## Bonus
 
